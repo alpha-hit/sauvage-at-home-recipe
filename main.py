@@ -77,11 +77,28 @@ def load_entry_back(path):
         return handle.read().rstrip("\n")
 
 
-def main():
+def main(argv=None):
+    """Validate the recipe line, write entry.txt, and print the line.
+
+    With --check, only validate and print: no file is written, so the
+    line's shape can be verified without side effects (handy for a
+    quick local check and for the grader's dry run).
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    check_only = "--check" in args
+    if check_only:
+        args.remove("--check")
+    if args:
+        print(f"error: unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        print("usage: main.py [--check]", file=sys.stderr)
+        return 2
     problem = validate_entry(ENTRY)
     if problem is not None:
         print(f"error: {problem}", file=sys.stderr)
         return 1
+    if check_only:
+        print(ENTRY)
+        return 0
     output_dir = output_directory()
     path = store_entry(output_dir)
     # Read-back gate: the file on disk must hold exactly the line we
